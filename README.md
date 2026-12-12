@@ -813,6 +813,47 @@ These are deliberate scope decisions for a portfolio project, not defects.
 | Migration testing | Maven tests use H2 with Flyway disabled, so migrations aren't tested | Testcontainers MySQL tests that run Flyway |
 
 ---
+## API Usage – Example Workflow
+
+The following workflow demonstrates how a client interacts with the Store API using REST endpoints.
+
+### 1. Browse the Product Catalogue
+- Send `GET /products` to retrieve the available products.
+- Use `GET /products/{id}` to view an individual product.
+- Use category filters to narrow down the catalogue.
+
+### 2. Create a Customer Account
+- Send `POST /users` with the customer's name, email and password.
+- The application validates the input and securely stores the password using BCrypt hashing.
+- Newly registered accounts receive the `USER` role by default.
+
+### 3. Authenticate
+- Send `POST /auth/login` with valid credentials.
+- The API returns a JWT access token.
+- Include the token in the `Authorization: Bearer <token>` header when accessing protected endpoints.
+
+### 4. Manage the Shopping Cart
+- Create a cart using `POST /carts`.
+- Add products and update quantities through the cart endpoints.
+- Retrieve the cart to review its contents.
+
+### 5. Place an Order
+- Submit a checkout request using `POST /checkout`.
+- The backend validates the cart, calculates the order amount and creates a pending order.
+- The customer is redirected to Stripe Checkout for payment.
+
+### 6. Verify Order Status
+- Stripe sends a signed webhook event to the backend.
+- The application verifies the webhook signature before updating the payment status.
+- Customers can retrieve their order history through the order endpoints.
+
+### Local Database Notes
+
+The application uses MySQL for persistent storage and Flyway for database schema versioning.
+
+On the first successful application startup, Flyway applies the available migration scripts and creates the required database tables. The seed migration also populates the initial product catalogue.
+
+Database credentials and application secrets should be supplied through environment variables or a local `.env` file. They should never be committed to the public repository.
 
 ## Project Structure
 
